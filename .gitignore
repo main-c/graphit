@@ -1,0 +1,43 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Environnement ──────────────────────────────────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ── Secrets / cookies ──────────────────────────────────────────────────────────
+*.txt.bak
+cookies.txt
+*cookies*.txt
+*.netscape
+
+# ── Téléchargements temporaires ────────────────────────────────────────────────
+/tmp/
+media_downloads/
+
+# ── Flutter ────────────────────────────────────────────────────────────────────
+media_downloader/.dart_tool/
+media_downloader/.flutter-plugins
+media_downloader/.flutter-plugins-dependencies
+media_downloader/build/
+media_downloader/.packages
+media_downloader/pubspec.lock
+
+# ── IDE ────────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store

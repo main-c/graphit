@@ -1,0 +1,20 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Background (transparent) -->
+
+  <!-- Play triangle -->
+  <polygon points="420,320 720,512 420,704" fill="#FF4444"/>
+
+  <!-- Download arrow (overlay) -->
+  <g fill="#FFFFFF">
+    <!-- vertical line -->
+    <rect x="500" y="420" width="40" height="220" rx="20"/>
+    
+    <!-- arrow head -->
+    <polygon points="460,600 580,600 520,680"/>
+  </g>
+
+  <!-- Bottom tray -->
+  <rect x="360" y="720" width="300" height="40" rx="20" fill="#FF4444"/>
+
+</svg>

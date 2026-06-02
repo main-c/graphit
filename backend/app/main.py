@@ -106,6 +106,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     _setup_cookies()
 
+    logger.info("[proxy] YTDLP_PROXY = %r", settings.YTDLP_PROXY or "(non défini)")
+    logger.info("[po_token] YTDLP_PO_TOKEN présent : %s", bool(settings.YTDLP_PO_TOKEN))
+
     cleanup_task = asyncio.create_task(_periodic_cleanup())
 
     yield  # ← l'application tourne ici

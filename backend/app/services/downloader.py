@@ -5,19 +5,21 @@ Responsabilités :
   - Gérer le cycle de vie des jobs (création, suivi, fin/erreur)
   - Construire les options yt-dlp (format, qualité, post-processing)
   - Exécuter les téléchargements dans un ThreadPoolExecutor
-  - Exposer le store de jobs/batches (dict en mémoire, Redis-ready)
+  - Stocker les jobs/batches dans Redis (partagé entre replicas)
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Optional
 
+import redis as redis_lib
 import yt_dlp
 
 from app.core.config import settings
@@ -27,15 +29,47 @@ from app.utils.file_manager import sanitize_output_dir
 logger = logging.getLogger(__name__)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# Stockage en mémoire
-# Structure Redis-ready : remplacer par des appels redis.hset/hget pour scaler.
+# Client Redis
 # ══════════════════════════════════════════════════════════════════════════════
 
-# jobs[job_id] = dict avec les champs de JobStatusResponse
-jobs: dict[str, dict[str, Any]] = {}
+_redis: Optional[redis_lib.Redis] = None
 
-# batches[batch_id] = {"batch_id": str, "job_ids": list[str], "created_at": str}
-batches: dict[str, dict[str, Any]] = {}
+
+def _r() -> redis_lib.Redis:
+    global _redis
+    if _redis is None:
+        _redis = redis_lib.from_url(settings.REDIS_URL, decode_responses=True)
+    return _redis
+
+
+def _job_key(job_id: str) -> str:
+    return f"job:{job_id}"
+
+
+def _batch_key(batch_id: str) -> str:
+    return f"batch:{batch_id}"
+
+
+_JOB_TTL = settings.CLEANUP_AFTER_HOURS * 3600
+
+
+def _save_job(job: dict[str, Any]) -> None:
+    _r().setex(_job_key(job["job_id"]), _JOB_TTL, json.dumps(job, default=str))
+
+
+def _load_job(job_id: str) -> Optional[dict[str, Any]]:
+    raw = _r().get(_job_key(job_id))
+    return json.loads(raw) if raw else None
+
+
+def _patch_job(job_id: str, **fields: Any) -> None:
+    """Lit le job, applique les champs, réécrit — safe car un seul thread par job."""
+    job = _load_job(job_id)
+    if job is None:
+        return
+    job.update(fields)
+    _save_job(job)
+
 
 # Pool de threads partagé — limite la concurrence selon MAX_CONCURRENT_DOWNLOADS
 _executor = ThreadPoolExecutor(max_workers=settings.MAX_CONCURRENT_DOWNLOADS)
@@ -68,7 +102,6 @@ _QUALITY_FORMAT: dict[Quality, str] = {
     Quality.AUDIO_ONLY: "bestaudio/best",
 }
 
-# Configurations ffmpeg pour l'extraction audio
 _AUDIO_POSTPROCESSORS: dict[AudioFormat, dict[str, str]] = {
     AudioFormat.MP3:  {"key": "FFmpegExtractAudio", "preferredcodec": "mp3",  "preferredquality": "192"},
     AudioFormat.AAC:  {"key": "FFmpegExtractAudio", "preferredcodec": "aac",  "preferredquality": "192"},
@@ -87,9 +120,8 @@ def _new_job(
     title: Optional[str] = None,
     thumbnail: Optional[str] = None,
 ) -> str:
-    """Initialise un job en état PENDING et retourne son ID."""
     job_id = str(uuid.uuid4())
-    jobs[job_id] = {
+    _save_job({
         "job_id": job_id,
         "status": JobStatus.PENDING,
         "progress": 0.0,
@@ -103,12 +135,11 @@ def _new_job(
         "title": title,
         "thumbnail": thumbnail,
         "device_id": device_id,
-    }
+    })
     return job_id
 
 
 def _fmt_speed(bps: Optional[float]) -> Optional[str]:
-    """Formate une vitesse en bytes/s vers une chaîne lisible."""
     if bps is None:
         return None
     if bps >= 1_000_000:
@@ -119,33 +150,20 @@ def _fmt_speed(bps: Optional[float]) -> Optional[str]:
 
 
 def _make_progress_hook(job_id: str):
-    """
-    Fabrique un hook de progression yt-dlp pour un job donné.
-    Appelé depuis le thread de téléchargement → accès direct au dict partagé
-    (safe en CPython pour les mutations simples de dict).
-    """
     def hook(d: dict[str, Any]) -> None:
         status = d.get("status")
-
         if status == "downloading":
-            jobs[job_id]["status"] = JobStatus.DOWNLOADING
-
             total = d.get("total_bytes") or d.get("total_bytes_estimate")
             downloaded = d.get("downloaded_bytes", 0)
-            if total and total > 0:
-                jobs[job_id]["progress"] = round(downloaded / total * 100, 1)
-
-            jobs[job_id]["speed"] = _fmt_speed(d.get("speed"))
+            progress = round(downloaded / total * 100, 1) if total and total > 0 else 0.0
             eta = d.get("eta")
-            if eta is not None:
-                jobs[job_id]["eta"] = int(eta)
-
+            _patch_job(job_id,
+                       status=JobStatus.DOWNLOADING,
+                       progress=progress,
+                       speed=_fmt_speed(d.get("speed")),
+                       eta=int(eta) if eta is not None else None)
         elif status == "finished":
-            # Le fichier brut est téléchargé ; ffmpeg (merge/conversion) démarre
-            jobs[job_id]["status"] = JobStatus.PROCESSING
-            jobs[job_id]["progress"] = 100.0
-            jobs[job_id]["eta"] = 0
-
+            _patch_job(job_id, status=JobStatus.PROCESSING, progress=100.0, eta=0)
     return hook
 
 
@@ -157,14 +175,6 @@ def _build_ydl_opts(
     extract_audio: bool,
     audio_format: AudioFormat,
 ) -> dict[str, Any]:
-    """
-    Construit le dictionnaire d'options pour YoutubeDL.
-    - Sélectionne le format/qualité demandé
-    - Configure le template de nom de fichier (job_id + titre)
-    - Ajoute les post-processors audio si nécessaire
-    - Injecte les options globales (proxy, cookies, ffmpeg…)
-    """
-    # Sélection du format
     if format_id:
         fmt = format_id
     elif extract_audio or quality == Quality.AUDIO_ONLY:
@@ -172,7 +182,6 @@ def _build_ydl_opts(
     else:
         fmt = _QUALITY_FORMAT[quality]
 
-    # Template de sortie : job_id en préfixe pour retrouver le fichier facilement
     outtmpl = str(output_dir / f"{job_id}_%(title)s.%(ext)s")
 
     opts: dict[str, Any] = {
@@ -182,24 +191,20 @@ def _build_ydl_opts(
         "noplaylist": True,
         "ignoreerrors": False,
         "no_warnings": False,
-        # Limite la taille maximale du fichier
         "max_filesize": settings.MAX_FILE_SIZE_MB * 1024 * 1024,
     }
 
-    # Fusion audio+vidéo en mp4 (sauf si extraction audio)
     if not extract_audio and quality != Quality.AUDIO_ONLY:
         opts["merge_output_format"] = "mp4"
 
-    # Post-processing pour l'extraction audio + intégration de la pochette
     if extract_audio or quality == Quality.AUDIO_ONLY:
         opts["writethumbnail"] = True
         opts["postprocessors"] = [
             _AUDIO_POSTPROCESSORS[audio_format].copy(),
-            {"key": "EmbedThumbnail"},          # intègre la pochette dans le fichier audio
-            {"key": "FFmpegMetadata"},           # intègre titre, artiste, etc.
+            {"key": "EmbedThumbnail"},
+            {"key": "FFmpegMetadata"},
         ]
 
-    # Options conditionnelles depuis la config
     if settings.YTDLP_COOKIES_FILE:
         opts["cookiefile"] = settings.YTDLP_COOKIES_FILE
     if settings.YTDLP_COOKIES_FROM_BROWSER:
@@ -217,10 +222,6 @@ def _build_ydl_opts(
 
 
 def _run_download(job_id: str, url: str, ydl_opts: dict[str, Any]) -> None:
-    """
-    Exécute le téléchargement yt-dlp de manière synchrone (appelé dans un thread).
-    Met à jour jobs[job_id] tout au long du processus.
-    """
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=True)
@@ -228,38 +229,34 @@ def _run_download(job_id: str, url: str, ydl_opts: dict[str, Any]) -> None:
         if info is None:
             raise ValueError("Impossible de récupérer les informations du média.")
 
-        # Récupération du chemin final (après merge ffmpeg éventuel)
         filepath: Optional[str] = None
         requested = info.get("requested_downloads") or []
         if requested:
             filepath = requested[0].get("filepath")
-        # Fallback sur les champs directs de l'info dict
         if not filepath:
             filepath = info.get("filepath") or info.get("_filename")
 
-        if filepath and Path(filepath).exists():
-            jobs[job_id]["file_path"] = filepath
-
-        jobs[job_id]["title"] = info.get("title")
-        jobs[job_id]["thumbnail"] = info.get("thumbnail")
-        jobs[job_id]["status"] = JobStatus.DONE
-        jobs[job_id]["progress"] = 100.0
+        _patch_job(job_id,
+                   status=JobStatus.DONE,
+                   progress=100.0,
+                   file_path=filepath if filepath and Path(filepath).exists() else None,
+                   title=info.get("title"),
+                   thumbnail=info.get("thumbnail"))
         logger.info("Job %s terminé → %s", job_id, filepath)
 
     except yt_dlp.utils.DownloadError as exc:
         msg = str(exc)
         logger.error("Job %s — DownloadError : %s", job_id, msg)
-        jobs[job_id]["status"] = JobStatus.ERROR
-        jobs[job_id]["error_message"] = f"Erreur de téléchargement : {msg}"
+        _patch_job(job_id, status=JobStatus.ERROR,
+                   error_message=f"Erreur de téléchargement : {msg}")
 
     except Exception as exc:
         logger.exception("Job %s — erreur inattendue", job_id)
-        jobs[job_id]["status"] = JobStatus.ERROR
-        jobs[job_id]["error_message"] = f"Erreur inattendue : {exc}"
+        _patch_job(job_id, status=JobStatus.ERROR,
+                   error_message=f"Erreur inattendue : {exc}")
 
 
 def _extract_info_sync(url: str, ydl_opts: dict[str, Any]) -> dict[str, Any]:
-    """Extraction synchrone des métadonnées (sans téléchargement)."""
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         return ydl.extract_info(url, download=False)  # type: ignore[return-value]
 
@@ -269,10 +266,6 @@ def _extract_info_sync(url: str, ydl_opts: dict[str, Any]) -> dict[str, Any]:
 # ══════════════════════════════════════════════════════════════════════════════
 
 async def get_media_info(url: str) -> dict[str, Any]:
-    """
-    Extrait les métadonnées d'un média sans le télécharger.
-    Exécuté dans le thread pool pour ne pas bloquer l'event loop.
-    """
     ydl_opts: dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
@@ -293,10 +286,6 @@ async def get_media_info(url: str) -> dict[str, Any]:
 
 
 async def get_playlist_info(url: str) -> dict[str, Any]:
-    """
-    Extrait la liste des entrées d'une playlist sans téléchargement.
-    Utilise extract_flat=True pour obtenir rapidement les métadonnées légères.
-    """
     ydl_opts: dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
@@ -329,17 +318,8 @@ async def start_download(
     title: Optional[str] = None,
     thumbnail: Optional[str] = None,
 ) -> str:
-    """
-    Crée un job et lance le téléchargement de manière asynchrone.
-
-    Returns:
-        job_id — disponible immédiatement pour polling via /jobs/{job_id}
-    """
     job_id = _new_job(url, platform, device_id=device_id, title=title, thumbnail=thumbnail)
-
-    # Validation du répertoire (lève ValueError si path traversal)
     safe_dir = sanitize_output_dir(output_dir, job_id)
-
     ydl_opts = _build_ydl_opts(
         job_id=job_id,
         output_dir=safe_dir,
@@ -348,16 +328,13 @@ async def start_download(
         extract_audio=extract_audio,
         audio_format=audio_format,
     )
-
-    # Soumission au thread pool — non bloquant, les erreurs sont catchées dans _run_download
     loop = asyncio.get_running_loop()
     loop.run_in_executor(_executor, _run_download, job_id, url, ydl_opts)
-
     return job_id
 
 
 async def start_batch_download(
-    items: list,  # list[PlaylistVideoItem]
+    items: list,
     platform: str,
     format_id: Optional[str],
     output_dir: Optional[str],
@@ -365,12 +342,6 @@ async def start_batch_download(
     extract_audio: bool,
     audio_format: AudioFormat,
 ) -> tuple[str, list[str]]:
-    """
-    Lance plusieurs téléchargements en parallèle (limités par MAX_CONCURRENT_DOWNLOADS).
-
-    Returns:
-        (batch_id, [job_ids])
-    """
     batch_id = str(uuid.uuid4())
     job_ids: list[str] = []
 
@@ -388,46 +359,24 @@ async def start_batch_download(
         )
         job_ids.append(jid)
 
-    batches[batch_id] = {
-        "batch_id": batch_id,
-        "job_ids": job_ids,
-        "created_at": datetime.utcnow().isoformat(),
-    }
-
+    _r().setex(
+        _batch_key(batch_id),
+        _JOB_TTL,
+        json.dumps({"batch_id": batch_id, "job_ids": job_ids,
+                    "created_at": datetime.utcnow().isoformat()}),
+    )
     return batch_id, job_ids
 
 
 def get_job(job_id: str) -> Optional[dict[str, Any]]:
-    """Retourne les données d'un job ou None s'il n'existe pas."""
-    return jobs.get(job_id)
+    return _load_job(job_id)
 
 
 def get_batch(batch_id: str) -> Optional[dict[str, Any]]:
-    """Retourne les données d'un batch ou None s'il n'existe pas."""
-    return batches.get(batch_id)
+    raw = _r().get(_batch_key(batch_id))
+    return json.loads(raw) if raw else None
 
 
 def cleanup_old_jobs(max_age_hours: Optional[int] = None) -> int:
-    """
-    Purge les jobs (et batches) plus anciens que max_age_hours du store mémoire.
-    Retourne le nombre de jobs supprimés.
-    """
-    max_age = max_age_hours or settings.CLEANUP_AFTER_HOURS
-    cutoff = datetime.utcnow() - timedelta(hours=max_age)
-
-    to_delete = [
-        jid for jid, job in jobs.items()
-        if datetime.fromisoformat(job["created_at"]) < cutoff
-    ]
-    for jid in to_delete:
-        del jobs[jid]
-
-    # Purge des batches dont tous les jobs ont été supprimés
-    stale_batches = [
-        bid for bid, b in batches.items()
-        if all(jid not in jobs for jid in b["job_ids"])
-    ]
-    for bid in stale_batches:
-        del batches[bid]
-
-    return len(to_delete)
+    # Redis gère l'expiration via TTL — rien à faire manuellement.
+    return 0

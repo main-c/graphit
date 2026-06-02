@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     # Obligatoire sur les IPs datacenter depuis fin 2024
     YTDLP_PO_TOKEN: Optional[str] = None
 
+    # ── Redis ──────────────────────────────────────────────────────────────────
+    REDIS_URL: str = "redis://localhost:6379/0"
+
     # ── ffmpeg ─────────────────────────────────────────────────────────────────
     # Chemin vers ffmpeg si non présent dans le PATH système
     FFMPEG_LOCATION: Optional[str] = None

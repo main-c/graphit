@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,700;0,800;1,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed": "#2f1500",
+                    "surface-container-lowest": "#0e0e0e",
+                    "secondary-container": "#fd8b00",
+                    "tertiary": "#63d9cf",
+                    "surface-dim": "#131313",
+                    "outline-variant": "#5c403d",
+                    "primary-fixed-dim": "#ffb3ad",
+                    "on-error-container": "#ffdad6",
+                    "background": "#131313",
+                    "tertiary-container": "#15a298",
+                    "on-primary": "#680009",
+                    "error": "#ffb4ab",
+                    "surface-container-highest": "#353534",
+                    "error-container": "#93000a",
+                    "primary-container": "#ff5450",
+                    "on-surface-variant": "#e5bdb9",
+                    "primary": "#ffb3ad",
+                    "on-secondary-fixed-variant": "#6e3900",
+                    "surface-bright": "#3a3939",
+                    "surface-container": "#201f1f",
+                    "inverse-primary": "#be0b1d",
+                    "surface": "#131313",
+                    "on-tertiary-fixed-variant": "#00504b",
+                    "on-surface": "#e5e2e1",
+                    "secondary-fixed": "#ffdcc3",
+                    "tertiary-fixed-dim": "#63d9cf",
+                    "on-secondary": "#4d2600",
+                    "surface-container-high": "#2a2a2a",
+                    "secondary-fixed-dim": "#ffb77d",
+                    "on-background": "#e5e2e1",
+                    "inverse-surface": "#e5e2e1",
+                    "inverse-on-surface": "#313030",
+                    "on-primary-fixed": "#410004",
+                    "tertiary-fixed": "#81f6eb",
+                    "on-error": "#690005",
+                    "outline": "#ac8885",
+                    "on-tertiary": "#003733",
+                    "surface-variant": "#353534",
+                    "on-primary-fixed-variant": "#930012",
+                    "secondary": "#ffb77d",
+                    "surface-container-low": "#1c1b1b",
+                    "primary-fixed": "#ffdad7",
+                    "on-secondary-container": "#603100",
+                    "on-primary-container": "#5c0007",
+                    "on-tertiary-fixed": "#00201e",
+                    "surface-tint": "#ffb3ad",
+                    "on-tertiary-container": "#00302c"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "2xl": "1rem",
+                    "3xl": "1.5rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Plus Jakarta Sans"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .progress-glow {
+            box-shadow: 0 0 8px rgba(255, 84, 80, 0.4);
+        }
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body selection:bg-primary-container selection:text-white">
+<!-- Top Navigation -->
+<nav class="bg-[#131313] dark:bg-[#131313] flex justify-between items-center px-6 py-4 w-full sticky top-0 z-40">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#FFB3AD]" data-icon="folder_zip">folder_zip</span>
+<span class="text-[#FFB3AD] dark:text-[#FFB3AD] font-black italic tracking-tighter text-xl uppercase font-headline">Cinematic Collector</span>
+</div>
+<div class="flex gap-4">
+<button class="p-2 rounded-full hover:bg-[#2A2A2A] transition-colors text-[#A0A0A0] active:scale-95 duration-150">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<button class="p-2 rounded-full hover:bg-[#2A2A2A] transition-colors text-[#A0A0A0] active:scale-95 duration-150">
+<span class="material-symbols-outlined text-[#FFB3AD]" data-icon="settings">settings</span>
+</button>
+</div>
+</nav>
+<main class="px-6 pb-32 max-w-5xl mx-auto">
+<!-- Header Section -->
+<header class="mt-8 mb-8">
+<h1 class="text-4xl font-headline font-extrabold tracking-tight mb-6">Téléchargements</h1>
+<!-- Filter Pills -->
+<div class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+<button class="px-6 py-2.5 rounded-full bg-gradient-to-br from-primary to-primary-container text-on-primary-container font-semibold text-sm transition-transform active:scale-95">
+                    Tous
+                </button>
+<button class="px-6 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant font-semibold text-sm hover:bg-surface-bright transition-colors">
+                    En cours
+                </button>
+<button class="px-6 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant font-semibold text-sm hover:bg-surface-bright transition-colors">
+                    Terminés
+                </button>
+<button class="px-6 py-2.5 rounded-full bg-surface-container-high text-on-surface-variant font-semibold text-sm hover:bg-surface-bright transition-colors">
+                    Erreurs
+                </button>
+</div>
+</header>
+<!-- Downloads Grid/List -->
+<div class="space-y-10">
+<!-- Active Section -->
+<section>
+<h2 class="text-on-surface-variant text-xs font-bold uppercase tracking-widest mb-4 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    En cours (2)
+                </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Active Item 1 -->
+<div class="bg-surface-container-low rounded-3xl p-4 flex flex-col gap-4 group transition-all hover:bg-surface-container">
+<div class="flex gap-4">
+<div class="relative w-24 h-24 shrink-0 rounded-2xl overflow-hidden shadow-2xl">
+<img class="w-full h-full object-cover" data-alt="dramatic cinematic shot of a neon cityscape at night with raining reflections and moody atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDU9LlNWQ-VLHg3kU1q0WSsYCZyCGVAX8jzXTZHtM74-_RnoUVaybzbyT-2uz1vChtFV4B4XYLXRN0ksCqWanMPcUzH73roLwl9E4wbrVr-kAgv0cMYI8NDOboiG3gKHyPWUiBtr5vYDrP-edkcTKdci0CC43p8OLonAKY81kLkhe7zfv-6_KiLqIfNVt28ZUEgVAUMsOgi0pPiXnmhiK97Wo4Xw0Jg0afsVJCp4gWB0mc8m-Yycmklq8WEihuVP-Y9SBu2ytJuVB0C"/>
+<div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="pause">pause</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-headline font-bold text-on-surface truncate">Cyberpunk Edgerunners - S01E01.mkv</h3>
+<div class="mt-1 flex items-center gap-3 text-xs text-on-surface-variant">
+<span>4.2 GB / 8.5 GB</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-primary font-bold">12.4 MB/s</span>
+</div>
+<div class="mt-4">
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-full rounded-full progress-glow" style="width: 48%"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] uppercase font-bold tracking-tighter text-on-surface-variant/60">
+<span>48% complété</span>
+<span>7 min restantes</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Active Item 2 -->
+<div class="bg-surface-container-low rounded-3xl p-4 flex flex-col gap-4 group transition-all hover:bg-surface-container">
+<div class="flex gap-4">
+<div class="relative w-24 h-24 shrink-0 rounded-2xl overflow-hidden shadow-2xl">
+<img class="w-full h-full object-cover" data-alt="abstract flowing glass-like shapes with vibrant orange and red colors on a deep black background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWP0dr5ZS-r_wDdxoFjKe66pAqd8IMq_slhwIcdb1yWHvwldkYn_L8qEPQhHL7oCiluZwcM-msw2VM7zJ159RhtD8Saov5SO4wXBtzD1vZmUqWgn0fN94rRgVgUsZRy0mYAwJhwUCZ9iXdFuUrca4TrTbTyomKX_cYk3HtPK1jbC2xcpyn3uveGsY9riUxUjAmUpjyTRFjH3F_bB-PPJdMb4wVPMXRQGMXJ7UuZm81xgneQX9o4BH374odgrHbABJ0Ep7qqRZAEBNW"/>
+<div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-white" data-icon="pause">pause</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-headline font-bold text-on-surface truncate">Interstellar_IMAX_4K.mp4</h3>
+<div class="mt-1 flex items-center gap-3 text-xs text-on-surface-variant">
+<span>1.1 GB / 22 GB</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-primary font-bold">5.8 MB/s</span>
+</div>
+<div class="mt-4">
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-full rounded-full progress-glow" style="width: 5%"></div>
+</div>
+<div class="flex justify-between mt-2 text-[10px] uppercase font-bold tracking-tighter text-on-surface-variant/60">
+<span>5% complété</span>
+<span>52 min restantes</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Error Section -->
+<section>
+<h2 class="text-on-surface-variant text-xs font-bold uppercase tracking-widest mb-4">Erreurs (1)</h2>
+<div class="border-l-4 border-primary-container bg-surface-container-low rounded-xl p-4 flex items-center justify-between group">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 shrink-0 rounded-lg overflow-hidden grayscale opacity-50">
+<img class="w-full h-full object-cover" data-alt="movie poster aesthetic with dramatic typography and shadowy figures in a noir setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeGj6iV6Q_N1bHZ3SljHEY-H6pKTQgZo-DZHBWCDTbLLypN5Mz27Wrt8qsn5_LaJnklIMK5gckFEvZzz1VH9quMDtLKI26WmP543xg8NUvCyv28yvZIoqdZQsLS2851AUhi-Nk2MODJK3FAdWlNYvJBpI8xAU0iNi5epwRa9-s9itJX3dC-m52qjIoHfxnhzvPvD_Ue9mK42MPNVUNOgfp_WDfRAur_aYorX4rBNYRo3XhkSAUcxRvcn8itrsr0UJLFqRWfQark2oq"/>
+</div>
+<div>
+<h3 class="font-bold text-on-surface text-sm">Blade_Runner_2049_OST.zip</h3>
+<p class="text-xs text-error mt-0.5">Erreur de connexion : Temps d'attente dépassé</p>
+</div>
+</div>
+<button class="flex items-center gap-2 bg-primary-container/10 text-primary px-4 py-2 rounded-full text-xs font-bold hover:bg-primary-container hover:text-white transition-all active:scale-95">
+<span class="material-symbols-outlined text-sm" data-icon="refresh">refresh</span>
+                        Réessayer
+                    </button>
+</div>
+</section>
+<!-- Completed Section -->
+<section>
+<h2 class="text-on-surface-variant text-xs font-bold uppercase tracking-widest mb-4">Terminés (3)</h2>
+<div class="bg-surface-container-low rounded-3xl overflow-hidden divide-y divide-surface-container-highest/30">
+<!-- Item 1 -->
+<div class="p-4 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="w-14 h-14 shrink-0 rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="retro movie reel on a vintage projector background with soft bokeh lights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqln4zoeDBQ9gIenflgLO7QfJZpEu_dnVVfEMryukqkfndmts-2FLIk1uz-KgacR1eZzm51Suyk-88dmtXCXKKvUiG7hHAjtTcyjiTNHKpFjv68EJu9fFe-BmLSE0FOGevgV7UrFpLmJw1dHv-o3lw8RCHHsWxaHueT4CowCRj9tjI7WVVJYU2xeZTr3m4cbN_tSROM-lNzm4ML3Iq9YhVFgeGbw_Yps-viNI0mi0huGDtbSgD3HoHZqIocOZ1CyBG-30QA17QTKda"/>
+</div>
+<div class="min-w-0">
+<h3 class="font-bold text-on-surface text-sm truncate">The Godfather - Remastered.mp4</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-xs text-on-surface-variant/60 font-medium tracking-tight">3.2 GB</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-xs text-on-surface-variant/60">Il y a 2 heures</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-tertiary font-bold" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<button class="p-2 text-on-surface-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-4 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="w-14 h-14 shrink-0 rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="close up of a professional film camera lens reflecting colorful studio lights" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxPWuGxq7PI_emuXgj7k2Y024Z3Xs5Ng2pM_0dIVOEBrEiD3Un7kZSDoqDZFBOWNDrdBoDaWS92e3cUWipRMEcdh-624ngJba2Ml8GfS9kiLYFJMk2Ut3h_jR9OeQKQVJ7kIW_sFfwpuZT8Y3so59lfQ9KW50zx5L8QZNJNvuV9NDAn7YVveUfJgUl3mL51evDWHdZSyXIa3Tu0b_h7xwtF3P4dYCp5JF3J4PqN9iwQTSi32sdyzu7MADhlwJL9-QJsk3YB5VuvdxC"/>
+</div>
+<div class="min-w-0">
+<h3 class="font-bold text-on-surface text-sm truncate">Dune_Part_Two_Trailer_4K.mov</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-xs text-on-surface-variant/60 font-medium tracking-tight">842 MB</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-xs text-on-surface-variant/60">Hier</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-tertiary font-bold" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<button class="p-2 text-on-surface-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-4 flex items-center justify-between hover:bg-surface-container-high transition-colors">
+<div class="flex items-center gap-4 flex-1 min-w-0">
+<div class="w-14 h-14 shrink-0 rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="vibrant blue and purple abstract digital wave art representing data transfer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgGhAdWnLAdWoFMIl6vC-SBRos30-9Ec0Lwy6vzaADZQctFthD3cd5iZkjtJsu0nfOpYJ8IHAcyzvsPqBl3jpR8b5a6EeMOgPXgqJ65CCno8HPdWrtP7EjGxwq0GrwS9S-0A6B_UcHrbSJm892PlWsSR-XFUnXBlZCtawIph14EhA8dEIF1ct0EpS5FtN3ORNG5NpzqdRLUzV5C5KwxGKAqb9ywGdLX8SqoW8EEksU96Nbdb_toBYHaRTk4A2bostdCmE1-nxYiAMQ"/>
+</div>
+<div class="min-w-0">
+<h3 class="font-bold text-on-surface text-sm truncate">Adobe_Stock_Footage_City.zip</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="text-xs text-on-surface-variant/60 font-medium tracking-tight">1.8 GB</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-xs text-on-surface-variant/60">Il y a 3 jours</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-tertiary font-bold" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<button class="p-2 text-on-surface-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<div class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pt-3 pb-8 bg-[#1C1B1B]/80 dark:bg-[#1C1B1B]/80 backdrop-blur-xl z-50 rounded-t-3xl shadow-[0_-8px_40px_rgba(255,179,173,0.08)]">
+<a class="flex flex-col items-center justify-center text-[#A0A0A0] opacity-60 px-6 py-2 hover:text-white transition-opacity active:scale-90 duration-200 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home">home</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest">Accueil</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-gradient-to-br from-[#FFB3AD] to-[#FF5450] text-white rounded-2xl px-6 py-2 shadow-lg shadow-[#FF5450]/20 active:scale-90 duration-200 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="download_for_offline">download_for_offline</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest">Téléchargements</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#A0A0A0] opacity-60 px-6 py-2 hover:text-white transition-opacity active:scale-90 duration-200 ease-out" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="tune">tune</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest">Paramètres</span>
+</a>
+</div>
+</body></html>

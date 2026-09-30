@@ -1,8 +1,8 @@
 /// Constantes pour appeler l'API FastAPI MediaDownloader.
 /// Modifier BASE_URL pour pointer vers l'hôte de production.
 abstract final class ApiConstants {
-  // static const String baseUrl = 'http://192.168.100.29:8000'; // IP réseau local — Pixel 7 Pro
-  static const String baseUrl = 'https://grap-hit-322deda4.fastapicloud.dev';
+  // static const String baseUrl = 'http://192.168.100.102:8001'; // IP réseau local — Pixel 7 Pro
+  static const String baseUrl = 'http://217.182.67.17:8083/';
   static const String apiPrefix = '/api/v1';
 
   // ── Endpoints ─────────────────────────────────────────────────────────────

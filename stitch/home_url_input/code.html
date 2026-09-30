@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MediaDownloader - Digital Vault</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#2f1500",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-container": "#fd8b00",
+                        "tertiary": "#63d9cf",
+                        "surface-dim": "#131313",
+                        "outline-variant": "#5c403d",
+                        "primary-fixed-dim": "#ffb3ad",
+                        "on-error-container": "#ffdad6",
+                        "background": "#131313",
+                        "tertiary-container": "#15a298",
+                        "on-primary": "#680009",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#353534",
+                        "error-container": "#93000a",
+                        "primary-container": "#ff5450",
+                        "on-surface-variant": "#e5bdb9",
+                        "primary": "#ffb3ad",
+                        "on-secondary-fixed-variant": "#6e3900",
+                        "surface-bright": "#3a3939",
+                        "surface-container": "#201f1f",
+                        "inverse-primary": "#be0b1d",
+                        "surface": "#131313",
+                        "on-tertiary-fixed-variant": "#00504b",
+                        "on-surface": "#e5e2e1",
+                        "secondary-fixed": "#ffdcc3",
+                        "tertiary-fixed-dim": "#63d9cf",
+                        "on-secondary": "#4d2600",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary-fixed-dim": "#ffb77d",
+                        "on-background": "#e5e2e1",
+                        "inverse-surface": "#e5e2e1",
+                        "inverse-on-surface": "#313030",
+                        "on-primary-fixed": "#410004",
+                        "tertiary-fixed": "#81f6eb",
+                        "on-error": "#690005",
+                        "outline": "#ac8885",
+                        "on-tertiary": "#003733",
+                        "surface-variant": "#353534",
+                        "on-primary-fixed-variant": "#930012",
+                        "secondary": "#ffb77d",
+                        "surface-container-low": "#1c1b1b",
+                        "primary-fixed": "#ffdad7",
+                        "on-secondary-container": "#603100",
+                        "on-primary-container": "#5c0007",
+                        "on-tertiary-fixed": "#00201e",
+                        "surface-tint": "#ffb3ad",
+                        "on-tertiary-container": "#00302c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(42, 42, 42, 0.6);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface-dim text-on-surface font-body selection:bg-primary/30 min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="bg-[#131313] dark:bg-[#131313] fixed top-0 left-0 w-full z-50">
+<div class="flex justify-between items-center px-6 py-4 w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#FFB3AD]" data-icon="folder_zip">folder_zip</span>
+<h1 class="text-[#FFB3AD] dark:text-[#FFB3AD] font-black italic tracking-tighter text-xl uppercase font-headline">MediaDownloader</h1>
+</div>
+<button class="hover:bg-[#2A2A2A] transition-colors p-2 rounded-full active:scale-95 duration-150">
+<span class="material-symbols-outlined text-[#FFB3AD]" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<main class="pt-24 px-6 max-w-2xl mx-auto space-y-12">
+<!-- Hero Section & Input -->
+<section class="space-y-8 mt-4">
+<div class="space-y-2">
+<h2 class="font-headline font-bold text-3xl tracking-tight leading-tight">Collectionnez vos médias favoris.</h2>
+<p class="text-on-surface/60 font-body text-sm">Le coffre-fort numérique pour tous vos contenus sociaux.</p>
+</div>
+<!-- Input Group -->
+<div class="space-y-4">
+<div class="relative group">
+<div class="absolute inset-0 bg-primary/10 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300"></div>
+<div class="relative flex items-center bg-surface-container-lowest rounded-xl p-2 pl-5 ring-1 ring-white/5 focus-within:ring-primary/30 transition-all">
+<input class="bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface/30 w-full py-3 text-sm font-body" placeholder="Colle un lien YouTube, TikTok, Instagram…" type="text"/>
+<button class="bg-surface-container-high hover:bg-surface-bright text-primary px-4 py-2 rounded-lg flex items-center gap-2 transition-all active:scale-95">
+<span class="material-symbols-outlined text-sm" data-icon="content_paste">content_paste</span>
+<span class="text-xs font-bold uppercase tracking-wider">Paste</span>
+</button>
+</div>
+</div>
+<!-- Platform Pills -->
+<div class="flex flex-wrap gap-3 overflow-x-auto pb-2 scrollbar-hide">
+<div class="flex items-center gap-2 bg-[#FF4444]/10 text-[#FF4444] px-4 py-2 rounded-full ring-1 ring-[#FF4444]/20">
+<span class="material-symbols-outlined text-sm" data-icon="play_circle">play_circle</span>
+<span class="text-xs font-bold font-headline uppercase">YouTube</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-high text-on-surface/40 px-4 py-2 rounded-full opacity-70">
+<span class="material-symbols-outlined text-sm" data-icon="music_note">music_note</span>
+<span class="text-xs font-bold font-headline uppercase">TikTok</span>
+<span class="text-[9px] bg-white/5 px-1.5 py-0.5 rounded-sm">bientôt</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-high text-on-surface/40 px-4 py-2 rounded-full opacity-70">
+<span class="material-symbols-outlined text-sm" data-icon="photo_camera">photo_camera</span>
+<span class="text-xs font-bold font-headline uppercase">Instagram</span>
+<span class="text-[9px] bg-white/5 px-1.5 py-0.5 rounded-sm">bientôt</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-high text-on-surface/40 px-4 py-2 rounded-full opacity-70">
+<span class="material-symbols-outlined text-sm" data-icon="close">close</span>
+<span class="text-xs font-bold font-headline uppercase">Twitter/X</span>
+<span class="text-[9px] bg-white/5 px-1.5 py-0.5 rounded-sm">bientôt</span>
+</div>
+</div>
+</div>
+<!-- Primary CTA -->
+<button class="w-full h-[56px] bg-gradient-to-br from-[#FF4444] to-[#B30000] text-white font-headline font-bold text-lg rounded-full shadow-lg shadow-[#FF4444]/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                Analyser le lien
+            </button>
+</section>
+<!-- Recent Downloads Section -->
+<section class="space-y-6">
+<div class="flex items-center justify-between">
+<h3 class="font-headline font-bold text-lg tracking-tight">Téléchargements récents</h3>
+<span class="text-primary text-xs font-bold uppercase tracking-widest cursor-pointer hover:opacity-80">Tout voir</span>
+</div>
+<div class="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide">
+<!-- Mini Card 1 -->
+<div class="min-w-[200px] bg-surface-container-low rounded-xl overflow-hidden group hover:bg-surface-container-high transition-colors">
+<div class="relative h-28 overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="cinematic neon night street photography with rain reflections on asphalt and deep moody shadows" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxLd-2kN8WWbUl5-cKjHxQsLAsXgP9DcYSSKmuFJg0iAfFKwD9n_pvQ7jUzPaiicP-ctZnduv6VPlrB0s3_hOZCjlwhLQi65PdJJy62vR0lVsNUol2Z73rq9fAJPH7h1JBAEXJ0OXpIKngKWZF56Arl1Eg_E3KancM2ApumdLA2coi_kt5MgH3ZOxQz9f4AlYXzHO2ktX4J5KkKECSP11xccM6uqigmLIRxjxkmzI49VOpEGLvQCYIMyGdP2AGdLudZxz0np1mxcQI"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<div class="absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-2 py-1 rounded-md">
+<div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+<span class="text-[10px] text-white font-bold uppercase tracking-tighter">Terminé</span>
+</div>
+</div>
+<div class="p-3">
+<p class="text-sm font-semibold truncate text-on-surface">Vlog Architecture Futuriste</p>
+<p class="text-[10px] text-on-surface/40 mt-1 uppercase font-bold tracking-widest">YouTube • 12.4 MB</p>
+</div>
+</div>
+<!-- Mini Card 2 -->
+<div class="min-w-[200px] bg-surface-container-low rounded-xl overflow-hidden group hover:bg-surface-container-high transition-colors">
+<div class="relative h-28 overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="abstract flowing glass elements in soft studio lighting with warm amber and deep navy color palette" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC94sjS1fcWz4kISWBWkYdHByGkD5yVl3KnAs2CrbEoqVSg-IOieXCwra450xudkQFwsOPFahse0j022EGQR5YxMPOY8Hu47SVBTuYILywoZweCZeafU9KZs2szOf5oJKyXs8doFa1_Xv2h0-y2c8eV569tL0TCfxFiulN8zwKsa4WqSPdXklmaJnvuj2UmwQQWHih4Lvy8GmwfZ2ZuvdAtYvBykv8q77KfYr8R-f5jR6AOlDgJAh_xYgZCU78ec2SpMDHQm9H_PbcJ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<div class="absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-2 py-1 rounded-md">
+<div class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)]"></div>
+<span class="text-[10px] text-white font-bold uppercase tracking-tighter">En cours</span>
+</div>
+</div>
+<div class="p-3">
+<p class="text-sm font-semibold truncate text-on-surface">Tuto Design Glassmorphism</p>
+<p class="text-[10px] text-on-surface/40 mt-1 uppercase font-bold tracking-widest">YouTube • 45.1 MB</p>
+</div>
+</div>
+<!-- Mini Card 3 -->
+<div class="min-w-[200px] bg-surface-container-low rounded-xl overflow-hidden group hover:bg-surface-container-high transition-colors">
+<div class="relative h-28 overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="minimalist workspace with sleek laptop and desk lamp casting dramatic soft light on textured wall" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSw6Z6iNOFbvQ1mhXC--4jNd9ED5YwxM6hSrqJobhSkKTmMdYPCQmKPBsYvMggeLKye2gCzGIfQDB5E1k-rMxIejMYmVunMxCexnTtg4tJ1Bp8D2cUWmJMqnjbqbl8aHc8YwPkWyJV4fT0rHxjhzfclXF1PT-XQxUeSoyp0WYgxZ9BEt1kpxET8lYYTKywWYTqQahr1BejLbT2gahv1h6CZ4fmth20q7XygTSCGmH2Ej9rpJMhlmHpUuirYlAkl3Ix0vbrik68noH9"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+<div class="absolute bottom-2 left-2 flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-2 py-1 rounded-md">
+<div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+<span class="text-[10px] text-white font-bold uppercase tracking-tighter">Terminé</span>
+</div>
+</div>
+<div class="p-3">
+<p class="text-sm font-semibold truncate text-on-surface">Productivity Masterclass</p>
+<p class="text-[10px] text-on-surface/40 mt-1 uppercase font-bold tracking-widest">YouTube • 8.2 MB</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pt-3 pb-8 bg-[#1C1B1B]/80 dark:bg-[#1C1B1B]/80 backdrop-blur-xl z-50 rounded-t-3xl shadow-[0_-8px_40px_rgba(255,179,173,0.08)]">
+<button class="flex flex-col items-center justify-center bg-gradient-to-br from-[#FFB3AD] to-[#FF5450] text-white rounded-2xl px-6 py-2 shadow-lg shadow-[#FF5450]/20 active:scale-90 duration-200 ease-out">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest mt-1">Accueil</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#A0A0A0] opacity-60 px-6 py-2 hover:text-white transition-opacity active:scale-90 duration-200 ease-out">
+<span class="material-symbols-outlined" data-icon="download_for_offline">download_for_offline</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest mt-1">Téléchargements</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#A0A0A0] opacity-60 px-6 py-2 hover:text-white transition-opacity active:scale-90 duration-200 ease-out">
+<span class="material-symbols-outlined" data-icon="tune">tune</span>
+<span class="font-['Inter'] text-[11px] font-semibold uppercase tracking-widest mt-1">Paramètres</span>
+</button>
+</nav>
+</body></html>
